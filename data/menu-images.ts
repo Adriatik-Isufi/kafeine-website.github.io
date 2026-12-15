@@ -62,7 +62,9 @@ export const categoryImages: Record<string, string[]> = {
     "/videos/SandwitchEaten1.mp4",
     "/videos/SandwithcEaten.mp4",
   ],
-  // No salad photos yet — add them here (e.g. "/optimized/Menu/Salad1.webp") once taken.
+  // No salad photos yet — the tab shows an animated "in the making" bowl instead
+  // (components/salad-in-the-making.tsx). Add photos here (e.g. "/optimized/Menu/Salad1.webp")
+  // and they replace the animation automatically.
   salads: [],
   bakery: [
     "/optimized/stories/Desert1.webp",

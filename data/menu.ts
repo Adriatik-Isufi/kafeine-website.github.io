@@ -77,6 +77,11 @@ export function getActiveCategories(): MenuCategoryId[] {
   )
 }
 
+/** True once menu-images.ts lists at least one photo for the category. */
+export function hasCategoryPhotos(category: MenuCategoryId): boolean {
+  return (categoryImages[category] ?? []).some(Boolean)
+}
+
 /**
  * Gallery for a category tab (from menu-images.ts).
  * Always at least one path so carousels never crash.

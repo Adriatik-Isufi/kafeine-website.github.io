@@ -9,9 +9,11 @@ import { dessertImages } from "@/data/menu-images"
 import {
   getActiveCategories,
   getCategoryGallery,
+  hasCategoryPhotos,
   menuItems,
   type MenuCategoryId,
 } from "@/data/menu"
+import { SaladInTheMaking } from "@/components/salad-in-the-making"
 
 interface MenuSectionProps {
   language: "sq" | "en"
@@ -71,6 +73,8 @@ export function MenuSection({ language }: MenuSectionProps) {
   const [activeTab, setActiveTab] = useState<MenuCategoryId>(categories[0] ?? "espresso")
   const activeItems = menuItems[activeTab] ?? []
   const gallery = getCategoryGallery(activeTab)
+  // Salads have no photos yet → animated "in the making" bowl instead of a grey placeholder.
+  const showSaladScene = activeTab === "salads" && !hasCategoryPhotos("salads")
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
   const [currentDessertIndex, setCurrentDessertIndex] = useState(0)
@@ -373,7 +377,9 @@ export function MenuSection({ language }: MenuSectionProps) {
                   msUserSelect: "none",
                 }}
               >
-                {gallery[currentImageIndex]?.endsWith(".mp4") ? (
+                {showSaladScene ? (
+                  <SaladInTheMaking language={language} />
+                ) : gallery[currentImageIndex]?.endsWith(".mp4") ? (
                   <video
                     src={gallery[currentImageIndex]}
                     autoPlay
@@ -418,7 +424,7 @@ export function MenuSection({ language }: MenuSectionProps) {
                 </div>
 
                 {/* Carousel Indicators - Modern Dots */}
-                <div className="absolute bottom-4 right-4 lg:right-6 flex gap-2 pointer-events-auto bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20">
+                <div className={`absolute bottom-4 right-4 lg:right-6 ${gallery.length > 1 ? "flex" : "hidden"} gap-2 pointer-events-auto bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full border border-white/20`}>
                   {gallery.map((_, index) => (
                     <button
                       key={index}
@@ -433,7 +439,7 @@ export function MenuSection({ language }: MenuSectionProps) {
                   ))}
                 </div>
 
-                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none lg:hidden">
+                <div className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none lg:hidden ${gallery.length > 1 ? "" : "hidden"}`}>
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/30 backdrop-blur-sm border border-white/20 opacity-0 animate-pulse">
                     <span className="text-white text-xs">← Swipe →</span>
                   </div>
@@ -441,7 +447,7 @@ export function MenuSection({ language }: MenuSectionProps) {
               </div>
 
               {/* Image Thumbnails - Hidden on Mobile */}
-              <div className="hidden lg:block relative">
+              <div className={`hidden ${showSaladScene ? "" : "lg:block"} relative`}>
                 <div
                   className={`flex gap-3 pb-2 scroll-smooth ${
                     gallery.length <= 4 ? "justify-center" : "overflow-x-auto scrollbar-hide"
