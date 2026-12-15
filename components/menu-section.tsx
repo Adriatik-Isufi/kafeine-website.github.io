@@ -28,7 +28,10 @@ const translations = {
     granitas: "Granita",
     softDrinks: "Pije",
     food: "Ushqim",
+    salads: "Sallata",
     bakery: "Ëmbëlsira & Bakery",
+    comingSoon: "Së shpejti",
+    comingSoonMessage: "Sallatat vijnë së shpejti në menynë tonë.",
     dessertTitle: "Ëmbëlsirat Tona",
     dessertMessage:
       "Kemi një larmi ëmbëlsirash të shijshme siç shihen në fotografitë më poshtë. Për të ditur saktësisht çfarë kemi në disponim sot, ju lutemi na vizitoni ose na kontaktoni.",
@@ -46,7 +49,10 @@ const translations = {
     granitas: "Granitas",
     softDrinks: "Soft Drinks",
     food: "Food",
+    salads: "Salads",
     bakery: "Bakery & Sweets",
+    comingSoon: "Coming soon",
+    comingSoonMessage: "Salads are coming to our menu soon.",
     dessertTitle: "Our Desserts",
     dessertMessage:
       "We have a variety of delicious desserts as you can see in the pictures below. To know exactly what we have in store today, please visit us or contact us.",
@@ -63,6 +69,7 @@ export function MenuSection({ language }: MenuSectionProps) {
   const t = translations[language]
   const categories = getActiveCategories()
   const [activeTab, setActiveTab] = useState<MenuCategoryId>(categories[0] ?? "espresso")
+  const activeItems = menuItems[activeTab] ?? []
   const gallery = getCategoryGallery(activeTab)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
   const [isGalleryOpen, setIsGalleryOpen] = useState(false)
@@ -149,6 +156,48 @@ export function MenuSection({ language }: MenuSectionProps) {
   useEffect(() => {
     setCurrentImageIndex(0)
   }, [activeTab])
+
+  // Deep link: /#<category> (e.g. /#salads) opens the menu on that tab.
+  // Printed QR codes rely on /#salads — keep this working.
+  useEffect(() => {
+    let stopPinning = () => {}
+
+    const openTabFromHash = () => {
+      const hash = decodeURIComponent(window.location.hash.slice(1)).toLowerCase()
+      const tab = categories.find((id) => id.toLowerCase() === hash)
+      const menu = document.getElementById("menu")
+      if (!tab || !menu) return
+
+      setActiveTab(tab)
+      menu.scrollIntoView({ block: "start" })
+
+      // Bring the tab into view in the mobile tab strip (it may be off-screen to the right).
+      const button = mobileTabsRef.current?.querySelectorAll("button")[categories.indexOf(tab)]
+      button?.scrollIntoView({ inline: "center", block: "nearest" })
+
+      // Images above the menu may still be loading and push it down (Safari has no scroll
+      // anchoring). Keep the menu pinned for a few seconds, until the visitor scrolls or taps.
+      stopPinning()
+      const observer = new ResizeObserver(() => menu.scrollIntoView({ block: "start" }))
+      observer.observe(document.body)
+      const timer = window.setTimeout(() => stopPinning(), 3000)
+      const userEvents = ["wheel", "touchstart", "pointerdown", "keydown"]
+      stopPinning = () => {
+        observer.disconnect()
+        window.clearTimeout(timer)
+        userEvents.forEach((type) => window.removeEventListener(type, stopPinning))
+      }
+      userEvents.forEach((type) => window.addEventListener(type, stopPinning, { passive: true }))
+    }
+
+    openTabFromHash()
+    window.addEventListener("hashchange", openTabFromHash)
+    return () => {
+      stopPinning()
+      window.removeEventListener("hashchange", openTabFromHash)
+    }
+    // Runs once: categories come from static menu data and never change at runtime.
+  }, [])
 
   const handleTabSelect = (tab: MenuCategoryId) => {
     setActiveTab(tab)
@@ -362,7 +411,9 @@ export function MenuSection({ language }: MenuSectionProps) {
                 <div className="absolute bottom-4 lg:bottom-6 left-4 lg:left-6 right-4 lg:right-6 pointer-events-none">
                   <h3 className="text-xl md:text-2xl lg:text-3xl font-bold text-white mb-1 lg:mb-2">{t[activeTab]}</h3>
                   <p className="text-white/80 text-xs md:text-sm lg:text-base">
-                    {menuItems[activeTab].length} items available • Freshly prepared
+                    {activeItems.length > 0
+                      ? `${activeItems.length} items available • Freshly prepared`
+                      : t.comingSoon}
                   </p>
                 </div>
 
@@ -457,7 +508,13 @@ export function MenuSection({ language }: MenuSectionProps) {
           {/* Right Side - Menu Items */}
           <div className="order-1 lg:order-2">
             <div className="max-h-[400px] lg:max-h-[626px] overflow-y-auto pr-2 custom-scrollbar">
-              {menuItems[activeTab].map((item, index) => (
+              {activeItems.length === 0 && (
+                <div className="py-12 text-center">
+                  <p className="text-[#e18b1a] font-semibold text-lg lg:text-xl mb-2">{t.comingSoon}</p>
+                  <p className="text-white/70 text-sm lg:text-base">{t.comingSoonMessage}</p>
+                </div>
+              )}
+              {activeItems.map((item, index) => (
                 <div
                   key={index}
                   className="group border-b border-white/10 last:border-0 py-3 lg:py-4"

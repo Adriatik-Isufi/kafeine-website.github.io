@@ -6,7 +6,7 @@
  *
  * Columns in menu.csv:
  *   category   espresso | icedCoffee | teas | smoothies | milkshakes |
- *              granitas | softDrinks | food | bakery
+ *              granitas | softDrinks | food | salads | bakery
  *   name       item name on the site
  *   small      S price (1.50 or 1,50 — both fine; € added automatically)
  *   medium     M price (leave blank if not sold)
@@ -29,6 +29,7 @@ export type MenuCategoryId =
   | "granitas"
   | "softDrinks"
   | "food"
+  | "salads"
   | "bakery"
 
 export type MenuItemPrices = {
@@ -52,8 +53,15 @@ export const MENU_CATEGORY_IDS: MenuCategoryId[] = [
   "granitas",
   "softDrinks",
   "food",
+  "salads",
   "bakery",
 ]
+
+/**
+ * Tabs that stay visible even with no items yet — they show a "coming soon" note.
+ * Salads: printed QR codes link to www.kafeine-ks.com/menu/salads/ (→ /#salads), so the tab must exist.
+ */
+const SHOW_WHEN_EMPTY: MenuCategoryId[] = ["salads"]
 
 const FALLBACK_IMAGE = "/placeholder.svg"
 
@@ -62,9 +70,11 @@ export const menuItems: Record<MenuCategoryId, MenuItem[]> = menuData.items as R
   MenuItem[]
 >
 
-/** Categories that currently have at least one item (empty CSV sections hide their tab). */
+/** Categories that currently have at least one item (empty CSV sections hide their tab, except SHOW_WHEN_EMPTY). */
 export function getActiveCategories(): MenuCategoryId[] {
-  return MENU_CATEGORY_IDS.filter((id) => (menuItems[id]?.length ?? 0) > 0)
+  return MENU_CATEGORY_IDS.filter(
+    (id) => (menuItems[id]?.length ?? 0) > 0 || SHOW_WHEN_EMPTY.includes(id),
+  )
 }
 
 /**

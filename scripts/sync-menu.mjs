@@ -25,6 +25,7 @@ const VALID_CATEGORIES = new Set([
   "granitas",
   "softDrinks",
   "food",
+  "salads",
   "bakery",
 ])
 

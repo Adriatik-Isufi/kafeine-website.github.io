@@ -62,6 +62,8 @@ export const categoryImages: Record<string, string[]> = {
     "/videos/SandwitchEaten1.mp4",
     "/videos/SandwithcEaten.mp4",
   ],
+  // No salad photos yet — add them here (e.g. "/optimized/Menu/Salad1.webp") once taken.
+  salads: [],
   bakery: [
     "/optimized/stories/Desert1.webp",
     "/optimized/stories/berry-cake.webp",
