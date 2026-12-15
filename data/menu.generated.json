@@ -633,7 +633,23 @@
         }
       }
     ],
-    "salads": [],
+    "salads": [
+      {
+        "name": "Sallatë me Pulë",
+        "nameEn": "Chicken Salad",
+        "prices": {}
+      },
+      {
+        "name": "Sallatë me Ton",
+        "nameEn": "Tuna Salad",
+        "prices": {}
+      },
+      {
+        "name": "Sallatë Vegjetariane",
+        "nameEn": "Veggie Salad",
+        "prices": {}
+      }
+    ],
     "bakery": [
       {
         "name": "Cinnamon Rolls klasik",

@@ -12,6 +12,10 @@
  *   medium     M price (leave blank if not sold)
  *   large      L price
  *   double     double-shot price (espresso)
+ *   name_en    optional English name, shown when the site is switched to EN
+ *              (blank → `name` is used in both languages)
+ *
+ * All prices blank → the item is listed with "coming soon" instead of a price.
  *
  * No photos needed in the CSV. Category mood photos live in menu-images.ts.
  * Missing category photos → placeholder. Site still works.
@@ -41,6 +45,9 @@ export type MenuItemPrices = {
 
 export type MenuItem = {
   name: string
+  /** English name (from the optional name_en column) */
+  nameEn?: string
+  /** Empty when the item has no price yet ("coming soon") */
   prices: MenuItemPrices
 }
 

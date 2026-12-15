@@ -1,4 +1,4 @@
-category,name,small,medium,large,double
+category,name,small,medium,large,double,name_en
 espresso,Espresso,1.10,,,1.90
 espresso,Macchiato,1.20,,1.40,
 espresso,Double Espresso Macchiato,2.20,,,
@@ -94,6 +94,9 @@ food,PB&J Bagel,3.20,,,
 food,Cream Cheese & Jam Bagel,3.20,,,
 food,Shkopinj të kripur,1.30,,,
 food,Shkopinj me rozmarinë,1.30,,,
+salads,Sallatë me Pulë,,,,,Chicken Salad
+salads,Sallatë me Ton,,,,,Tuna Salad
+salads,Sallatë Vegjetariane,,,,,Veggie Salad
 bakery,Cinnamon Rolls klasik,2.20,,,
 bakery,Cinnamon Rolls me krem,2.50,,,
 bakery,Cinnamon Rolls me festek,2.50,,,

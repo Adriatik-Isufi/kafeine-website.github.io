@@ -72,6 +72,8 @@ export function MenuSection({ language }: MenuSectionProps) {
   const categories = getActiveCategories()
   const [activeTab, setActiveTab] = useState<MenuCategoryId>(categories[0] ?? "espresso")
   const activeItems = menuItems[activeTab] ?? []
+  // Items with no prices in menu.csv are listed as "coming soon".
+  const pricedCount = activeItems.filter((item) => Object.keys(item.prices).length > 0).length
   const gallery = getCategoryGallery(activeTab)
   // Salads have no photos yet → animated "in the making" bowl instead of a grey placeholder.
   const showSaladScene = activeTab === "salads" && !hasCategoryPhotos("salads")
@@ -417,8 +419,8 @@ export function MenuSection({ language }: MenuSectionProps) {
                 <div className="absolute bottom-4 lg:bottom-6 left-4 lg:left-6 right-4 lg:right-6 pointer-events-none">
                   <h3 className="text-xl md:text-2xl lg:text-3xl font-bold text-white mb-1 lg:mb-2">{t[activeTab]}</h3>
                   <p className="text-white/80 text-xs md:text-sm lg:text-base">
-                    {activeItems.length > 0
-                      ? `${activeItems.length} items available • Freshly prepared`
+                    {pricedCount > 0
+                      ? `${pricedCount} items available • Freshly prepared`
                       : t.comingSoon}
                   </p>
                 </div>
@@ -514,33 +516,44 @@ export function MenuSection({ language }: MenuSectionProps) {
           {/* Right Side - Menu Items */}
           <div className="order-1 lg:order-2">
             <div className="max-h-[400px] lg:max-h-[626px] overflow-y-auto pr-2 custom-scrollbar">
-              {activeItems.length === 0 && (
-                <div className="py-12 text-center">
-                  <p className="text-[#e18b1a] font-semibold text-lg lg:text-xl mb-2">{t.comingSoon}</p>
-                  <p className="text-white/70 text-sm lg:text-base">{t.comingSoonMessage}</p>
-                </div>
-              )}
+              {pricedCount === 0 &&
+                (activeItems.length === 0 ? (
+                  <div className="py-12 text-center">
+                    <p className="text-[#e18b1a] font-semibold text-lg lg:text-xl mb-2">{t.comingSoon}</p>
+                    <p className="text-white/70 text-sm lg:text-base">{t.comingSoonMessage}</p>
+                  </div>
+                ) : (
+                  <p className="text-white/60 text-sm lg:text-base pb-3 lg:pb-4 border-b border-white/10">
+                    {t.comingSoonMessage}
+                  </p>
+                ))}
               {activeItems.map((item, index) => (
                 <div
                   key={index}
                   className="group border-b border-white/10 last:border-0 py-3 lg:py-4"
                 >
-                  {/* Single price — simple one-liner */}
-                  {Object.keys(item.prices).length === 1 ? (
+                  {/* Single price (or no price yet) — simple one-liner */}
+                  {Object.keys(item.prices).length <= 1 ? (
                     <div className="flex items-baseline gap-2">
                       <span className="text-white/90 text-sm lg:text-base font-medium group-hover:text-[#e18b1a] transition-colors duration-200 leading-snug flex-1">
-                        {item.name}
+                        {(language === "en" && item.nameEn) || item.name}
                       </span>
                       <span className="shrink-0 border-b border-dotted border-white/20 flex-1 mx-2 mb-1" />
-                      <span className="shrink-0 text-[#e18b1a] font-semibold text-sm lg:text-base tabular-nums">
-                        {Object.values(item.prices)[0]}
-                      </span>
+                      {Object.keys(item.prices).length === 1 ? (
+                        <span className="shrink-0 text-[#e18b1a] font-semibold text-sm lg:text-base tabular-nums">
+                          {Object.values(item.prices)[0]}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 text-xs uppercase tracking-widest text-white/40 font-medium">
+                          {t.comingSoon}
+                        </span>
+                      )}
                     </div>
                   ) : (
                     /* Multiple sizes — name on top, sizes in a clean row below */
                     <div>
                       <span className="block text-white/90 text-sm lg:text-base font-medium group-hover:text-[#e18b1a] transition-colors duration-200 leading-snug mb-2">
-                        {item.name}
+                        {(language === "en" && item.nameEn) || item.name}
                       </span>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 pl-1">
                         {Object.entries(item.prices).map(([size, price]) => (

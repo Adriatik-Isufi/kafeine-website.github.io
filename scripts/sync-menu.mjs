@@ -93,6 +93,7 @@ function parseMenuCsv(csvText) {
 
   const items = []
   const warnings = []
+  const notes = []
 
   for (let i = 1; i < lines.length; i++) {
     const rowNumber = i + 1
@@ -121,24 +122,25 @@ function parseMenuCsv(csvText) {
     }
 
     if (Object.keys(prices).length === 0) {
-      warnings.push(`Row ${rowNumber}: skipped "${name}" (no prices filled in)`)
-      continue
+      notes.push(`Row ${rowNumber}: "${name}" has no price yet — shown as "coming soon"`)
     }
 
-    items.push({ category, name, prices })
+    const nameEn = row.name_en?.trim()
+    items.push({ category, name, ...(nameEn ? { nameEn } : {}), prices })
   }
 
-  return { items, warnings }
+  return { items, warnings, notes }
 }
 
 const csv = readFileSync(csvPath, "utf8")
-const { items, warnings } = parseMenuCsv(csv)
+const { items, warnings, notes } = parseMenuCsv(csv)
 
 const byCategory = Object.fromEntries([...VALID_CATEGORIES].map((id) => [id, []]))
 
 for (const item of items) {
   byCategory[item.category].push({
     name: item.name,
+    ...(item.nameEn ? { nameEn: item.nameEn } : {}),
     prices: item.prices,
   })
 }
@@ -157,6 +159,9 @@ writeFileSync(
 )
 
 console.log(`Synced ${items.length} menu items → data/menu.generated.json`)
+for (const note of notes) {
+  console.log(`  ℹ ${note}`)
+}
 for (const warning of warnings) {
   console.warn(`  ⚠ ${warning}`)
 }
